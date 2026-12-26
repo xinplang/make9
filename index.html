@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 회고 카드</title>
+<meta name="claude:search" content="2026년을 3×3 격자 9칸으로 돌아보고 2027년 계획을 적는 메이크 나인(Make 9) 워크북. 칸에 글을 쓰면 브라우저에 자동 저장되고, 완성한 격자를 이미지나 PDF로 저장한다. 연말 회고 양식, 연간 계획표.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F3F4F1;
+  --surface:#FFFFFF;
+  --ink:#1E2226;
+  --muted:#6A7076;
+  --hint:#B3B8BC;
+  --line:#E4E6E2;
+  --chip:#EEF0FA;
+  --center:#EDEAFB;
+  --accent:#3E4A9E;
+  --accent-ink:#FFFFFF;
+  --seg:#E7E9E4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#15171A; --surface:#1E2125; --ink:#ECEEF0; --muted:#9BA1A8; --hint:#5B6168;
+    --line:#2E3237; --chip:#262B40; --center:#272641; --accent:#A9B2F0; --accent-ink:#15171A; --seg:#24272C;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#15171A; --surface:#1E2125; --ink:#ECEEF0; --muted:#9BA1A8; --hint:#5B6168;
+  --line:#2E3237; --chip:#262B40; --center:#272641; --accent:#A9B2F0; --accent-ink:#15171A; --seg:#24272C;
+}
+:root{ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+*,*::before,*::after{ box-sizing:inherit; }
+html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px; line-height:1.65; letter-spacing:-0.01em;
+  -webkit-font-smoothing:antialiased; word-break:keep-all; overflow-wrap:break-word;
+}
+.wrap{ max-width:860px; margin:0 auto; padding:40px 20px 72px; }
+h1,h2,h3{ margin:0; font-weight:600; }
+.serif{ font-family:"Hahmlet","Nanum Myeongjo","AppleMyungjo",serif; letter-spacing:-0.02em; }
+header h1{ font-size:clamp(30px,5vw,42px); line-height:1.15; }
+header p{ margin:8px 0 0; color:var(--muted); max-width:62ch; }
+header p + p{ margin-top:10px; color:var(--ink); }
+
+.tabs{ display:inline-flex; gap:4px; padding:4px; margin:28px 0 18px; background:var(--seg); border-radius:999px; }
+.tab{
+  border:0; border-radius:999px; padding:8px 20px; cursor:pointer;
+  font:inherit; font-weight:500; background:transparent; color:var(--muted);
+}
+.tab[aria-selected="true"]{ background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(30,34,38,.08); }
+.tab:focus-visible,.btn:focus-visible,input:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+.sheet{ background:var(--surface); border-radius:20px; padding:28px; border:1px solid var(--line); }
+.sheet-head{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:20px; }
+.sheet-head h2{ font-size:28px; line-height:1.2; }
+.name{ display:flex; align-items:baseline; gap:10px; color:var(--muted); font-size:14px; }
+.name input{
+  font:inherit; font-size:15px; color:var(--ink); background:transparent; border:0; border-bottom:1px solid var(--line);
+  padding:2px 2px 4px; width:140px;
+}
+.name input::placeholder{ color:var(--hint); }
+
+.grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+.tile{
+  padding:16px; min-height:170px; display:flex; flex-direction:column; gap:10px;
+  border-right:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--surface);
+}
+.tile:nth-child(3n){ border-right:0; }
+.tile:nth-child(n+7){ border-bottom:0; }
+.tile.center{ background:var(--center); }
+.tile .top{ display:flex; align-items:center; gap:10px; }
+.tile .icon{
+  width:40px; height:40px; border-radius:50%; background:var(--chip); color:var(--accent);
+  display:grid; place-items:center; flex:none;
+}
+.tile.center .icon{ background:var(--surface); }
+.tile .icon svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.tile .area{ font-weight:600; font-size:17px; }
+.tile .editor{
+  flex:1; width:100%; min-height:90px; color:var(--ink); line-height:1.55; outline:none;
+  word-break:break-word; cursor:text;
+}
+.tile .editor:empty::before{ content:attr(data-placeholder); color:var(--hint); pointer-events:none; }
+.tile .editor:focus:empty::before, .tile .editor.exporting:empty::before{ content:""; }
+.tile .editor ul{ list-style:none; margin:0; padding:0; }
+.tile .editor li{ position:relative; padding-left:15px; margin:0 0 3px; }
+.tile .editor li::before{
+  content:""; position:absolute; left:2px; top:.62em; width:6px; height:6px; border-radius:50%;
+  background:var(--accent);
+}
+.tile:focus-within{ box-shadow:inset 0 0 0 2px var(--accent); }
+
+.actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; align-items:center; }
+.btn{
+  border:1px solid transparent; border-radius:10px; padding:9px 16px; cursor:pointer;
+  font:inherit; font-weight:500; background:var(--ink); color:var(--surface);
+}
+.btn.ghost{ background:transparent; color:var(--muted); border-color:var(--line); }
+.btn[disabled]{ opacity:.6; cursor:wait; }
+.note{ color:var(--muted); font-size:13px; margin:10px 0 0; max-width:70ch; }
+
+.guide{ margin-top:48px; padding-top:28px; border-top:1px solid var(--line); }
+.guide h2{ font-size:22px; margin-bottom:8px; }
+.guide h3{ font-size:16px; margin:26px 0 6px; }
+.guide p{ margin:6px 0; max-width:68ch; }
+.guide ul{ margin:6px 0; padding-left:18px; max-width:68ch; }
+.guide li{ margin:3px 0; }
+.tbl{ overflow-x:auto; margin:10px 0; }
+table{ border-collapse:collapse; width:100%; min-width:400px; }
+th,td{ text-align:left; padding:9px 12px 9px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+th{ font-weight:500; color:var(--muted); font-size:13px; }
+td:first-child{ white-space:nowrap; width:1%; padding-right:28px; }
+.check{ list-style:none; padding-left:0 !important; }
+.check li{ padding-left:26px; position:relative; }
+.check li::before{ content:""; position:absolute; left:0; top:6px; width:14px; height:14px; border:1.5px solid var(--muted); border-radius:4px; }
+.cell-icon{ display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--chip); color:var(--accent); vertical-align:-5px; margin-right:8px; }
+.cell-icon svg{ width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+/* 탭별 색 */
+#panel-retro{ --tile:#F9FBF9; --center:#EDF5EF; --chip:#E8F2EB; --accent:#3D7A57; --gline:#DAE7DE; }
+#panel-plan{ --tile:#F9F9FE; --center:#EEF0FC; --chip:#EAECFB; --accent:#3E4A9E; --gline:#DDE1F3; }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) #panel-retro{ --tile:#1D2621; --center:#27362D; --chip:#2A3B31; --accent:#8FCBA5; --gline:#2E3C34; }
+  :root:not([data-theme="light"]) #panel-plan{ --tile:#1F2236; --center:#2A2E50; --chip:#2D3152; --accent:#A9B2F0; --gline:#323758; }
+}
+:root[data-theme="dark"] #panel-retro{ --tile:#1D2621; --center:#27362D; --chip:#2A3B31; --accent:#8FCBA5; --gline:#2E3C34; }
+:root[data-theme="dark"] #panel-plan{ --tile:#1F2236; --center:#2A2E50; --chip:#2D3152; --accent:#A9B2F0; --gline:#323758; }
+.grid{ border-color:var(--gline) !important; }
+.tile{ background:var(--tile) !important; border-color:var(--gline) !important; }
+.tile.center{ background:var(--center) !important; }
+.sheet-head h2{ color:var(--accent); }
+.tab#tab-retro[aria-selected="true"]{ color:#3D7A57; }
+.tab#tab-plan[aria-selected="true"]{ color:#3E4A9E; }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .tab#tab-retro[aria-selected="true"]{ color:#8FCBA5; }
+  :root:not([data-theme="light"]) .tab#tab-plan[aria-selected="true"]{ color:#A9B2F0; }
+}
+[hidden]{ display:none !important; }
+.msg{ margin:10px 0 0; font-size:14px; color:var(--accent); }
+.shot{ display:block; width:100%; max-width:520px; margin-top:10px; border:1px solid var(--line); border-radius:10px; }
+@media (max-width:560px){
+  .wrap{ padding:24px 12px 56px; }
+  .sheet{ padding:16px; border-radius:16px; }
+  .tile{ padding:10px; min-height:140px; gap:6px; }
+  .tile .icon{ width:30px; height:30px; }
+  .tile .icon svg{ width:17px; height:17px; }
+  .tile .area{ font-size:15px; }
+  .tile .editor{ font-size:13px; }
+}
+
+/* 이미지 저장용 정사각형 (화면 밖에서만 사용) */
+.sheet.square{
+  position:absolute; left:-10000px; top:0; margin:0; padding:36px; border:0; border-radius:0;
+  display:flex; flex-direction:column; overflow:hidden; font-size:20px;
+}
+.sheet.square .sheet-head{ flex:none; flex-wrap:nowrap; margin-bottom:22px; }
+.sheet.square .sheet-head h2{ font-size:40px; white-space:nowrap; }
+.sheet.square .name{ font-size:20px; white-space:nowrap; }
+.sheet.square .grid{ flex:none; }
+.sheet.square .tile{ padding:.8em; min-height:0; gap:.45em; font-size:1em; }
+.sheet.square .tile .top{ gap:.5em; }
+.sheet.square .tile .icon{ width:2em; height:2em; }
+.sheet.square .tile .icon svg{ width:1.15em; height:1.15em; }
+.sheet.square .tile .area{ font-size:1.12em; line-height:1.3; white-space:nowrap; }
+.sheet.square .tile .editor{ font-size:1em; min-height:0; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; }
+.sheet.square .tile .editor li{ padding-left:.95em; margin:0 0 .15em; }
+.sheet.square .tile .editor li::before{ left:.1em; top:.55em; width:.36em; height:.36em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="serif">나의 메이크 나인</h1>
+    <p>메이크 나인(Make 9)은 한 해 동안 이룰 9가지를 3×3 격자에 담는 계획법이에요. 소잉·뜨개 같은 핸드메이드 커뮤니티에서 "내년에 만들 작품 9개"를 골라 공유하던 데서 시작됐어요. 9개를 모두 이루는 것보다, 1년의 방향을 한눈에 보는 데 의미가 있어요.</p>
+    <p>올해를 9칸으로 돌아보고, 내년을 9칸으로 그려 봐요.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-retro" aria-controls="panel-retro" aria-selected="true">2026 회고</button>
+    <button class="tab" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="false">2027 계획</button>
+  </div>
+
+  <!-- 회고 -->
+  <section id="panel-retro" role="tabpanel" aria-labelledby="tab-retro">
+    <div class="sheet" id="sheet-retro">
+      <div class="sheet-head">
+        <h2 class="serif">2026 회고</h2>
+        <label class="name">작성자 <input type="text" data-key="name" placeholder="이름을 적어 주세요"></label>
+      </div>
+      <div class="grid" data-kind="retro"></div>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" data-save="preview" data-target="sheet-retro">이미지 미리보기</button>
+      <button class="btn" data-save="png" data-target="sheet-retro" data-file="2026-회고">이미지로 저장</button>
+      <button class="btn" data-save="pdf" data-target="sheet-retro" data-file="2026-회고">PDF로 저장</button>
+      <button class="btn ghost" data-clear="retro">회고 비우기</button>
+    </div>
+    <p class="msg" role="status" hidden></p>
+    <img class="shot" alt="저장할 이미지 미리보기" hidden>
+    <p class="note">입력한 내용은 이 브라우저에 자동으로 저장돼요. 다른 기기에서는 보이지 않으니 공유할 때는 이미지나 PDF로 저장해 보내 주세요.</p>
+
+    <div class="guide">
+      <h2 class="serif">회고 칸 채우기</h2>
+      <ul>
+        <li>영역마다 올해 있었던 일을 하나씩만 적어요. 잘한 일, 아쉬운 일, 기억에 남는 일 모두 괜찮아요.</li>
+        <li>사진첩과 캘린더를 1월부터 훑어보면 떠올리기 쉬워요.</li>
+        <li>쓸 게 없는 영역은 비워 두어도 돼요. 빈칸도 올해의 기록이에요.</li>
+        <li>가운데 "올해의 키워드"에는 2026년을 한 단어나 짧은 문장으로 적어요.</li>
+        <li>회고 칸은 계획을 세울 때 재료가 돼요. 아쉬웠던 영역을 눈여겨봐 두세요.</li>
+      </ul>
+      <h3>영역마다 담는 것</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>영역</th><th>담는 것</th></tr></thead>
+          <tbody id="area-desc"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 계획 -->
+  <section id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" hidden>
+    <div class="sheet" id="sheet-plan">
+      <div class="sheet-head">
+        <h2 class="serif">2027 계획</h2>
+        <label class="name">작성자 <input type="text" data-key="name" placeholder="이름을 적어 주세요"></label>
+      </div>
+      <div class="grid" data-kind="plan"></div>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" data-save="preview" data-target="sheet-plan">이미지 미리보기</button>
+      <button class="btn" data-save="png" data-target="sheet-plan" data-file="2027-계획">이미지로 저장</button>
+      <button class="btn" data-save="pdf" data-target="sheet-plan" data-file="2027-계획">PDF로 저장</button>
+      <button class="btn ghost" data-clear="plan">계획 비우기</button>
+    </div>
+    <p class="msg" role="status" hidden></p>
+    <img class="shot" alt="저장할 이미지 미리보기" hidden>
+    <p class="note">입력한 내용은 이 브라우저에 자동으로 저장돼요. 다른 기기에서는 보이지 않으니 공유할 때는 이미지나 PDF로 저장해 보내 주세요.</p>
+
+    <div class="guide">
+      <h2 class="serif">목표 칸 채우기</h2>
+      <p>영역마다 목표를 하나씩만 적어요. 가운데 "올해의 키워드"에는 8개 목표를 관통하는 2027년의 방향을 한 단어나 짧은 문장으로 적어요. 떠오르지 않으면 8칸을 먼저 채운 뒤 공통점을 찾아 써도 돼요.</p>
+      <p>좋은 목표의 기준은 하나예요. 내년 이맘때 "했다 / 안 했다"를 망설임 없이 판단할 수 있어야 해요.</p>
+
+      <h3>1. 숫자나 결과물을 넣어요</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>모호한 목표</th><th>판단할 수 있는 목표</th></tr></thead>
+          <tbody>
+            <tr><td>살 빼기</td><td>3kg 감량하기</td></tr>
+            <tr><td>책 많이 읽기</td><td>책 12권 읽기</td></tr>
+            <tr><td>여행 많이 가기</td><td>처음 가 보는 나라 1곳 가기</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2. 크기를 섞어요</h3>
+      <p>8칸 모두 크게 잡으면 3월쯤 대부분 놓게 돼요. 1년 내내 공들일 목표 2~3개, 한두 번이면 끝나는 가벼운 목표 2~3개를 섞어요.</p>
+
+      <h3>3. 습관은 여유를 둬요</h3>
+      <p>"매일 ○○하기"는 하루만 빠져도 실패가 돼요. "주 2회", "10개월 이상"처럼 여유를 두면 끝까지 가요.</p>
+
+      <h3>영역별 목표 예시</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>영역</th><th>목표 예시</th></tr></thead>
+          <tbody id="area-example"></tbody>
+        </table>
+      </div>
+
+      <h3>다 쓴 뒤 점검</h3>
+      <ul class="check">
+        <li>모든 목표를 했다/안 했다로 판단할 수 있다</li>
+        <li>큰 목표와 가벼운 목표가 섞여 있다</li>
+        <li>회고에서 아쉬웠던 영역에 목표가 있다</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const ICONS = {"health": "<path d=\"M12 7.5c-1.6-1.7-5.2-1.9-6.5.9-1.4 3 .2 7.7 2.4 9.7 1.2 1.1 2.5 1 4.1.3 1.6.7 2.9.8 4.1-.3 2.2-2 3.8-6.7 2.4-9.7-1.3-2.8-4.9-2.6-6.5-.9z\"/><path d=\"M12 7.5c0-1.9.8-3.3 2.5-4\"/>", "work": "<rect x=\"3.5\" y=\"7.5\" width=\"17\" height=\"12\" rx=\"2.5\"/><path d=\"M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5\"/><path d=\"M3.5 12.5h17\"/>", "money": "<path d=\"M5 12c0-3 3-5.5 7-5.5s7 2.5 7 5.5c0 1.7-.8 3.1-2 4.1v2.4h-2.5v-1.3h-5v1.3H7v-2.4c-1.2-1-2-2.4-2-4.1z\"/><path d=\"M19 11h1.5\"/><path d=\"M10 6.7 9.6 4.5l2.4 1.4\"/><circle cx=\"15.3\" cy=\"10.8\" r=\".5\" fill=\"currentColor\"/>", "family": "<path d=\"M4 11 12 4.5l8 6.5\"/><path d=\"M6 9.5v10h12v-10\"/><path d=\"M10 19.5v-4.5h4v4.5\"/>", "me": "<path d=\"M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1-5.1-1.9 5.1-1.9z\"/><path d=\"M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z\"/>", "friends": "<circle cx=\"9\" cy=\"9\" r=\"3\"/><circle cx=\"16.5\" cy=\"10\" r=\"2.5\"/><path d=\"M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8\"/><path d=\"M15.2 14.6c2.5-.3 4.6 1.2 5.3 3.9\"/>", "hobby": "<path d=\"M12 4a8 8 0 0 0 0 16c1.3 0 1.8-.9 1.5-1.8-.4-1.2.3-2.2 1.6-2.2H17a3.5 3.5 0 0 0 3.5-3.5C20.5 7.5 16.7 4 12 4z\"/><circle cx=\"8\" cy=\"11\" r=\".9\" fill=\"currentColor\"/><circle cx=\"11\" cy=\"7.8\" r=\".9\" fill=\"currentColor\"/><circle cx=\"15.2\" cy=\"8.6\" r=\".9\" fill=\"currentColor\"/>", "learn": "<path d=\"M12 6.5C10.3 5.2 7.5 4.8 4 5v13c3.5-.2 6.3.2 8 1.5 1.7-1.3 4.5-1.7 8-1.5V5c-3.5-.2-6.3.2-8 1.5z\"/><path d=\"M12 6.5v13\"/>", "travel": "<rect x=\"5\" y=\"7.5\" width=\"14\" height=\"12\" rx=\"2.5\"/><path d=\"M9.5 7.5v-2h5v2\"/><path d=\"M9 7.5v12M15 7.5v12\"/><path d=\"M8 19.5v1M16 19.5v1\"/>"};
+const AREAS = [
+  { id:"health", name:"건강", desc:"운동, 식단, 수면, 검진", ex:"3kg 감량하기" },
+  { id:"work", name:"직장", desc:"업무, 커리어, 이직, 성과", ex:"사내 발표 1회 하기" },
+  { id:"money", name:"돈", desc:"저축, 소비, 투자, 부채", ex:"비상금 300만 원 모으기" },
+  { id:"family", name:"가족", desc:"부모, 형제, 배우자, 반려동물", ex:"부모님과 1박 여행 가기" },
+  { id:"me", name:"올해의 키워드", desc:"8개 영역을 묶는 한 해의 방향. 단어나 짧은 문장으로", ex:"덜어내기 / 미루지 않는 해", center:true },
+  { id:"friends", name:"친구", desc:"친구, 지인, 모임", ex:"연락 끊긴 친구 2명 만나기" },
+  { id:"hobby", name:"취미", desc:"운동 외 취미, 창작, 수집", ex:"그림 20장 그리기" },
+  { id:"learn", name:"배움", desc:"공부, 자격증, 독서, 강의", ex:"영어 원서 2권 읽기" },
+  { id:"travel", name:"여행·경험", desc:"여행, 처음 해 보는 일", ex:"처음 가 보는 나라 1곳 가기" }
+];
+const CENTER_PH = { retro:"2026년을 한 단어로", plan:"2027년을 한 단어로" };
+const PLACEHOLDER = { retro:"올해의 한 가지", plan:"내년 목표 한 가지" };
+const STORE = "make9-workbook-v1";
+
+let data = {};
+try { data = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch(e){ data = {}; }
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(data)); } catch(e){} }
+
+function esc(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function toLines(v){ return (v || "").split("\n"); }
+function render(ed, value){
+  const lines = toLines(value);
+  while (lines.length && lines[lines.length-1].trim() === "") lines.pop();
+  ed.innerHTML = lines.length ? "<ul>" + lines.map(l => "<li>" + (l ? esc(l) : "<br>") + "</li>").join("") + "</ul>" : "";
+}
+function readLines(ed){
+  const lis = ed.querySelectorAll("li");
+  const valid = ed.children.length === 1 && ed.firstElementChild.tagName === "UL" && lis.length;
+  const lines = valid ? Array.from(lis).map(li => li.innerText.replace(/\n/g, "")) : ed.innerText.split("\n");
+  return { valid, lines };
+}
+function caretToEnd(el){
+  const r = document.createRange(); r.selectNodeContents(el); r.collapse(false);
+  const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+}
+function currentLi(ed){
+  const sel = window.getSelection(); if (!sel.rangeCount) return null;
+  let n = sel.anchorNode; while (n && n !== ed){ if (n.nodeName === "LI") return n; n = n.parentNode; }
+  return null;
+}
+function makeEditor(key, kind, label, isCenter){
+  const ed = document.createElement("div");
+  ed.className = "editor";
+  ed.contentEditable = "true";
+  ed.setAttribute("role", "textbox");
+  ed.setAttribute("aria-multiline", "true");
+  ed.setAttribute("aria-label", label + " " + (isCenter ? CENTER_PH[kind] : PLACEHOLDER[kind]));
+  ed.dataset.placeholder = isCenter ? CENTER_PH[kind] : PLACEHOLDER[kind];
+  render(ed, data[key]);
+  const commit = () => {
+    const { lines } = readLines(ed);
+    while (lines.length && lines[lines.length-1].trim() === "") lines.pop();
+    if (lines.length) data[key] = lines.join("\n"); else delete data[key];
+    save();
+  };
+  ed.addEventListener("focus", () => {
+    if (!ed.querySelector("li")) { ed.innerHTML = "<ul><li><br></li></ul>"; caretToEnd(ed.querySelector("li")); }
+  });
+  ed.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.isComposing) {
+      const li = currentLi(ed);
+      if (li && li.innerText.replace(/\n/g, "").trim() === "") e.preventDefault();
+    }
+  });
+  ed.addEventListener("paste", e => {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData("text/plain").replace(/\r/g, "");
+    text.split("\n").forEach((line, i) => {
+      if (i > 0) document.execCommand("insertParagraph");
+      if (line) document.execCommand("insertText", false, line);
+    });
+  });
+  ed.addEventListener("input", () => {
+    const { valid, lines } = readLines(ed);
+    if (!valid) {
+      render(ed, lines.join("\n") || " ");
+      if (!ed.querySelector("li")) ed.innerHTML = "<ul><li><br></li></ul>";
+      caretToEnd(ed.querySelector("li:last-child"));
+    }
+    commit();
+  });
+  ed.addEventListener("blur", () => {
+    const { lines } = readLines(ed);
+    if (lines.every(l => l.trim() === "")) ed.innerHTML = "";
+    commit();
+  });
+  return ed;
+}
+
+document.querySelectorAll(".grid").forEach(grid => {
+  const kind = grid.dataset.kind;
+  AREAS.forEach(a => {
+    const tile = document.createElement("div");
+    tile.className = "tile" + (a.center ? " center" : "");
+    const key = kind + ":" + a.id;
+    tile.innerHTML = `<div class="top"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[a.id]}</svg></span><span class="area">${a.name}</span></div>`;
+    const ed = makeEditor(key, kind, a.name, !!a.center);
+    tile.appendChild(ed);
+    tile.addEventListener("click", e => { if (e.target === tile || e.target.closest(".top")) ed.focus(); });
+    grid.appendChild(tile);
+  });
+});
+
+document.getElementById("area-desc").innerHTML =
+  AREAS.map(a => `<tr><td><span class="cell-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[a.id]}</svg></span>${a.name}</td><td>${a.desc}</td></tr>`).join("");
+document.getElementById("area-example").innerHTML =
+  AREAS.map(a => `<tr><td><span class="cell-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[a.id]}</svg></span>${a.name}</td><td>${a.ex}</td></tr>`).join("");
+
+// 작성자: 두 탭에 같은 값
+const nameInputs = document.querySelectorAll('input[data-key="name"]');
+nameInputs.forEach(inp => {
+  inp.value = data.name || "";
+  inp.addEventListener("input", () => {
+    data.name = inp.value; save();
+    nameInputs.forEach(o => { if (o !== inp) o.value = inp.value; });
+  });
+});
+
+// 탭
+const tabs = document.querySelectorAll(".tab");
+function showTab(id){
+  tabs.forEach(t => {
+    const on = t.id === id;
+    t.setAttribute("aria-selected", on);
+    document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+  });
+}
+tabs.forEach(t => t.addEventListener("click", () => {
+  showTab(t.id);
+}));
+
+// 비우기
+document.querySelectorAll("[data-clear]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const kind = btn.dataset.clear;
+    if (!btn.dataset.armed) {
+      const label = btn.textContent;
+      btn.dataset.armed = "1"; btn.textContent = "한 번 더 누르면 모두 비워요";
+      setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; }, 4000);
+      return;
+    }
+    document.querySelectorAll(`.grid[data-kind="${kind}"] .editor`).forEach(ed => { ed.innerHTML = ""; });
+    AREAS.forEach(a => delete data[kind + ":" + a.id]);
+    save();
+  });
+});
+
+// 내용을 고치면 이전 미리보기는 숨긴다
+document.querySelectorAll("section[role=tabpanel]").forEach(panel => {
+  panel.addEventListener("input", () => {
+    panel.querySelector(".shot").hidden = true; panel.querySelector(".msg").hidden = true;
+  });
+});
+
+// 저장 (이미지 / PDF)
+const SQUARE = 1080;      // 기본 한 변 (저장 이미지는 2배인 2160px)
+const FONT_MAX = 26, FONT_MIN = 13;
+function buildSquare(el){
+  const box = el.cloneNode(true);
+  box.removeAttribute("id");
+  box.classList.add("square");
+  box.setAttribute("aria-hidden", "true");
+  box.querySelectorAll(".editor").forEach(ed => {
+    ed.removeAttribute("contenteditable");
+    ed.classList.add("exporting");
+    ed.querySelectorAll("li").forEach(li => { if (li.textContent.trim() === "") li.remove(); });
+    if (!ed.querySelector("li")) ed.innerHTML = "";
+  });
+  el.parentNode.appendChild(box);
+  const grid = box.querySelector(".grid");
+  // 내용이 모두 들어가는 가장 큰 글씨를 찾고, 그래도 넘치면 정사각형 자체를 키운다
+  let side = SQUARE, font = FONT_MAX;
+  for (;;) {
+    box.style.width = box.style.height = side + "px";
+    grid.style.fontSize = font + "px";
+    const room = side - 36 - (grid.getBoundingClientRect().top - box.getBoundingClientRect().top);
+    if (grid.offsetHeight <= room) { grid.style.height = Math.floor(room) + "px"; break; }
+    if (font > FONT_MIN) font -= 0.5; else side += 60;
+    if (side > 6000) break;
+  }
+  return { box, side };
+}
+async function captureSquare(el){
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const { box, side } = buildSquare(el);
+  try {
+    const px = SQUARE * 2;
+    const raw = await capture(box, { scale: px / side, width: side, height: side });
+    if (raw.width === px && raw.height === px) return raw;
+    const out = document.createElement("canvas");
+    out.width = out.height = px;
+    out.getContext("2d").drawImage(raw, 0, 0, px, px);
+    return out;
+  } finally { box.remove(); }
+}
+async function capture(el, opts){
+  return html2canvas(el, {
+    scale: 2,
+    ...opts,
+    backgroundColor: "#FFFFFF",
+    onclone: (doc) => {
+      doc.documentElement.setAttribute("data-theme", "light");
+      doc.querySelectorAll(".editor").forEach(ed => {
+        ed.querySelectorAll("li").forEach(li => { if (li.innerText.trim() === "") li.remove(); });
+        if (!ed.querySelector("li")) ed.innerHTML = "";
+        ed.removeAttribute("data-placeholder");
+        ed.classList.add("exporting");
+      });
+      doc.querySelectorAll('input[data-key="name"]').forEach(i => {
+        const s = doc.createElement("span");
+        s.textContent = i.value || "";
+        s.style.cssText = "border-bottom:1px solid #E4E6E2;padding:2px 2px 4px;min-width:140px;display:inline-block;color:#1E2226";
+        i.replaceWith(s);
+      });
+    }
+  });
+}
+// 게시된 페이지에서는 downloads 기능으로, 파일로 열었을 때는 일반 다운로드로 저장
+const hosted = !!(window.claude && window.claude.use);
+const downloadsReady = hosted ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+function wait(ms){ return new Promise(r => setTimeout(() => r(null), ms)); }
+async function saveFile(blob, filename){
+  if (hosted) {
+    const d = await Promise.race([downloadsReady, wait(5000)]);
+    if (!d) return false;
+    await d.save({ filename, data: blob });
+    return true;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  return true;
+}
+document.querySelectorAll("[data-save]").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const el = document.getElementById(btn.dataset.target);
+    const panel = btn.closest("section");
+    const msg = panel.querySelector(".msg"), shot = panel.querySelector(".shot");
+    const say = t => { msg.textContent = t; msg.hidden = false; };
+    const label = btn.textContent;
+    msg.hidden = true; shot.hidden = true;
+    btn.disabled = true; btn.textContent = btn.dataset.save === "preview" ? "만드는 중…" : "저장 중…";
+    let canvas = null;
+    try {
+      canvas = btn.dataset.save === "pdf" ? await capture(el) : await captureSquare(el);
+      if (btn.dataset.save === "preview") {
+        shot.src = canvas.toDataURL("image/png"); shot.hidden = false;
+        say("'이미지로 저장'을 누르면 아래 모습 그대로 저장돼요.");
+        msg.scrollIntoView({ behavior:"smooth", block:"start" });
+        return;
+      }
+      const file = btn.dataset.file;
+      let blob, name;
+      if (btn.dataset.save === "png") {
+        blob = await new Promise(r => canvas.toBlob(r, "image/png")); name = file + ".png";
+      } else {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation:"portrait", unit:"mm", format:"a4" });
+        const pw = 210, ph = 297, m = 12;
+        let w = pw - m*2, h = canvas.height * w / canvas.width;
+        if (h > ph - m*2) { h = ph - m*2; w = canvas.width * h / canvas.height; }
+        pdf.addImage(canvas.toDataURL("image/png"), "PNG", (pw - w)/2, m, w, h);
+        blob = pdf.output("blob"); name = file + ".pdf";
+      }
+      if (!(await saveFile(blob, name))) throw new Error("no-download");
+    } catch(e) {
+      if (canvas) {
+        shot.src = canvas.toDataURL("image/png"); shot.hidden = false;
+        say("파일로 저장되지 않았어요. 아래 이미지를 마우스 오른쪽 버튼으로 눌러 저장해 주세요.");
+      } else {
+        say("이미지를 만들지 못했어요. 인터넷 연결을 확인하고 새로고침한 뒤 다시 눌러 주세요. 작성한 내용은 저장되어 있어요.");
+      }
+    } finally {
+      btn.disabled = false; btn.textContent = label;
+    }
+  });
+});
+</script>
+</body>
+</html>
