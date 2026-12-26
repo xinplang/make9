@@ -200,6 +200,7 @@ td:first-child{ white-space:nowrap; width:1%; padding-right:28px; }
     </div>
     <div class="actions">
       <button class="btn ghost" data-save="preview" data-target="sheet-retro">이미지 미리보기</button>
+      <button class="btn" data-share="make9-2026.png" data-target="sheet-retro">인스타그램에 공유</button>
       <button class="btn" data-save="png" data-target="sheet-retro" data-file="2026-회고">이미지로 저장</button>
       <button class="btn" data-save="pdf" data-target="sheet-retro" data-file="2026-회고">PDF로 저장</button>
       <button class="btn ghost" data-clear="retro">회고 비우기</button>
@@ -238,6 +239,7 @@ td:first-child{ white-space:nowrap; width:1%; padding-right:28px; }
     </div>
     <div class="actions">
       <button class="btn ghost" data-save="preview" data-target="sheet-plan">이미지 미리보기</button>
+      <button class="btn" data-share="make9-2027.png" data-target="sheet-plan">인스타그램에 공유</button>
       <button class="btn" data-save="png" data-target="sheet-plan" data-file="2027-계획">이미지로 저장</button>
       <button class="btn" data-save="pdf" data-target="sheet-plan" data-file="2027-계획">PDF로 저장</button>
       <button class="btn ghost" data-clear="plan">계획 비우기</button>
@@ -568,6 +570,52 @@ document.querySelectorAll("[data-save]").forEach(btn => {
       }
     } finally {
       btn.disabled = false; btn.textContent = label;
+    }
+  });
+});
+
+// 공유 (휴대폰 공유 창에서 인스타그램 스토리·게시물 선택)
+let shareReady = null;   // { btn, file } : 만들어 둔 이미지
+function resetShare(){
+  shareReady = null;
+  document.querySelectorAll("[data-share]").forEach(b => { if (!b.disabled) b.textContent = "인스타그램에 공유"; });
+}
+document.addEventListener("input", resetShare);
+document.querySelectorAll("[data-clear]").forEach(b => b.addEventListener("click", resetShare));
+document.querySelectorAll("[data-share]").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const panel = btn.closest("section");
+    const msg = panel.querySelector(".msg"), shot = panel.querySelector(".shot");
+    const say = t => { msg.textContent = t; msg.hidden = false; };
+    const fallback = "이 브라우저에서는 바로 공유할 수 없어요. Safari나 크롬으로 열거나, '이미지로 저장'한 뒤 인스타그램에서 올려 주세요.";
+    let file = shareReady && shareReady.btn === btn ? shareReady.file : null;
+    try {
+      if (!file) {
+        msg.hidden = true; shot.hidden = true;
+        btn.disabled = true; btn.textContent = "만드는 중…";
+        const canvas = await captureSquare(document.getElementById(btn.dataset.target));
+        const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+        file = new File([blob], btn.dataset.share, { type:"image/png" });
+        shot.src = canvas.toDataURL("image/png"); shot.hidden = false;
+      }
+    } catch(e) {
+      btn.disabled = false; resetShare();
+      say("이미지를 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 작성한 내용은 저장되어 있어요.");
+      return;
+    }
+    btn.disabled = false; resetShare();
+    if (!navigator.canShare || !navigator.canShare({ files:[file] })) { say(fallback); return; }
+    try {
+      await navigator.share({ files:[file] });
+      msg.hidden = true;
+    } catch(e) {
+      if (e.name === "AbortError") return;
+      if (e.name === "NotAllowedError") {
+        // 이미지를 만드는 동안 누른 효력이 끝난 경우: 한 번 더 누르면 바로 열린다
+        shareReady = { btn, file };
+        btn.textContent = "한 번 더 눌러 공유하기";
+        say("이미지가 준비됐어요. 버튼을 한 번 더 누르고 인스타그램을 골라 주세요.");
+      } else say(fallback);
     }
   });
 });
